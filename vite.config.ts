@@ -23,9 +23,8 @@ export default defineConfig(() => {
             'menu-data.js',
             'menu.json',
             'README.md',
-            'safari-modern-menu.zip',
           ];
-          const dirsToCopy = ['assets', 'admin', 'vendor'];
+          const dirsToCopy = ['assets'];
 
           for (const file of filesToCopy) {
             const src = path.resolve(__dirname, file);

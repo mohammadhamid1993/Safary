@@ -4,7 +4,6 @@
 (function () {
   "use strict";
 
-  var STORAGE_KEY = "safari_menu_data_v1";
   var FAVORITES_KEY = "safari_favorites_v1";
   var DEFAULT_LOGO_SVG =
     '<svg width="24" height="24" viewBox="0 0 32 32" fill="none">' +
@@ -66,35 +65,8 @@
     return cloned;
   }
 
-  function syncNewDefaultMeals(data) {
-    try {
-      var syncKey = "safari_added_meal_61_v1";
-      if (localStorage.getItem(syncKey) === "1") return data;
-      var defMeals = (window.SAFARI_DEFAULT_DATA && window.SAFARI_DEFAULT_DATA.meals) || [];
-      var icedCoffee = defMeals.find(function (m) {
-        return m.id === "meal-61";
-      });
-      if (icedCoffee && !data.meals.some(function (m) { return m.id === "meal-61"; })) {
-        data.meals.push(cloneData(icedCoffee));
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-      }
-      localStorage.setItem(syncKey, "1");
-    } catch (e) {}
-    return data;
-  }
-
   function loadFallbackMenuData() {
-    if (window.SAFARI_PUBLISHED_DATA && isValidMenuData(window.SAFARI_PUBLISHED_DATA)) {
-      return prepareMenuData(window.SAFARI_PUBLISHED_DATA);
-    }
     try {
-      var saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        var parsed = JSON.parse(saved);
-        if (isValidMenuData(parsed)) {
-          return prepareMenuData(syncNewDefaultMeals(parsed));
-        }
-      }
       var cached = localStorage.getItem(CACHE_KEY);
       if (cached) {
         var parsedCache = JSON.parse(cached);
@@ -107,9 +79,6 @@
   }
 
   function loadMenuDataAsync() {
-    if (window.SAFARI_PUBLISHED_DATA && isValidMenuData(window.SAFARI_PUBLISHED_DATA)) {
-      return Promise.resolve(prepareMenuData(window.SAFARI_PUBLISHED_DATA));
-    }
     if (!/^https?:/i.test(window.location.protocol) || typeof fetch !== "function") {
       return Promise.resolve(loadFallbackMenuData());
     }
