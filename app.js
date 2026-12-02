@@ -31,6 +31,23 @@
     return JSON.parse(JSON.stringify(obj));
   }
 
+  function syncNewDefaultMeals(data) {
+    try {
+      var syncKey = "safari_added_meal_61_v1";
+      if (localStorage.getItem(syncKey) === "1") return data;
+      var defMeals = (window.SAFARI_DEFAULT_DATA && window.SAFARI_DEFAULT_DATA.meals) || [];
+      var icedCoffee = defMeals.find(function (m) {
+        return m.id === "meal-61";
+      });
+      if (icedCoffee && !data.meals.some(function (m) { return m.id === "meal-61"; })) {
+        data.meals.push(cloneData(icedCoffee));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      }
+      localStorage.setItem(syncKey, "1");
+    } catch (e) {}
+    return data;
+  }
+
   function loadMenuData() {
     if (window.SAFARI_PUBLISHED_DATA && typeof window.SAFARI_PUBLISHED_DATA === "object") {
       return cloneData(window.SAFARI_PUBLISHED_DATA);
@@ -40,7 +57,7 @@
       if (saved) {
         var parsed = JSON.parse(saved);
         if (parsed && parsed.restaurant && Array.isArray(parsed.categories) && Array.isArray(parsed.meals)) {
-          return parsed;
+          return syncNewDefaultMeals(parsed);
         }
       }
     } catch (e) {}

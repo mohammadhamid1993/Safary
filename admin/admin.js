@@ -97,6 +97,21 @@
     if (typeof parsed.restaurant.logoImage !== "string") parsed.restaurant.logoImage = "";
     if (typeof parsed.restaurant.bgImage !== "string") parsed.restaurant.bgImage = "";
     if (typeof parsed.restaurant.bgColor !== "string") parsed.restaurant.bgColor = "#FAF5EE";
+
+    try {
+      var syncKey = "safari_added_meal_61_v1";
+      if (localStorage.getItem(syncKey) !== "1") {
+        var icedCoffee = (def.meals || []).find(function (m) {
+          return m.id === "meal-61";
+        });
+        if (icedCoffee && !parsed.meals.some(function (m) { return m.id === "meal-61"; })) {
+          parsed.meals.push(clone(icedCoffee));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+        }
+        localStorage.setItem(syncKey, "1");
+      }
+    } catch (e) {}
+
     return parsed;
   }
 

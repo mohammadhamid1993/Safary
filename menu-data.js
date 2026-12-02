@@ -479,7 +479,17 @@ window.SAFARI_DEFAULT_DATA = {
       featured: false
     },
 
-    /* 5. مشروبات (10 وجبات) */
+    /* 5. مشروبات (11 وجبة) */
+    {
+      id: "meal-61",
+      name: "آيس كوفي",
+      description: "قهوة إسبرسو باردة فاخرة ممزوجة بالحليب الطازج ومكعبات الثلج لنكهة متوازنة ومنعشة.",
+      price: 4500,
+      categoryId: "cat-drinks",
+      image: "assets/images/drink-iced-coffee.jpg",
+      visible: true,
+      featured: false
+    },
     {
       id: "meal-29",
       name: "موهيتو فراولة ونعناع",
