@@ -21,6 +21,7 @@ export default defineConfig(() => {
             'style.css',
             'app.js',
             'menu-data.js',
+            'menu.json',
             'README.md',
             'safari-modern-menu.zip',
           ];

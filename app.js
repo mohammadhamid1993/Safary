@@ -31,6 +31,41 @@
     return JSON.parse(JSON.stringify(obj));
   }
 
+  var CACHE_KEY = "safari_menu_cache_v1";
+
+  function sortByOrder(list) {
+    return (list || [])
+      .map(function (item, idx) {
+        return { item: item, idx: idx };
+      })
+      .sort(function (a, b) {
+        var oa = typeof a.item.order === "number" ? a.item.order : a.idx + 1;
+        var ob = typeof b.item.order === "number" ? b.item.order : b.idx + 1;
+        return oa !== ob ? oa - ob : a.idx - b.idx;
+      })
+      .map(function (entry) {
+        return entry.item;
+      });
+  }
+
+  function isValidMenuData(obj) {
+    return Boolean(
+      obj &&
+        typeof obj === "object" &&
+        obj.restaurant &&
+        typeof obj.restaurant === "object" &&
+        Array.isArray(obj.categories) &&
+        Array.isArray(obj.meals)
+    );
+  }
+
+  function prepareMenuData(obj) {
+    var cloned = cloneData(obj);
+    cloned.categories = sortByOrder(cloned.categories);
+    cloned.meals = sortByOrder(cloned.meals);
+    return cloned;
+  }
+
   function syncNewDefaultMeals(data) {
     try {
       var syncKey = "safari_added_meal_61_v1";
@@ -48,20 +83,67 @@
     return data;
   }
 
-  function loadMenuData() {
-    if (window.SAFARI_PUBLISHED_DATA && typeof window.SAFARI_PUBLISHED_DATA === "object") {
-      return cloneData(window.SAFARI_PUBLISHED_DATA);
+  function loadFallbackMenuData() {
+    if (window.SAFARI_PUBLISHED_DATA && isValidMenuData(window.SAFARI_PUBLISHED_DATA)) {
+      return prepareMenuData(window.SAFARI_PUBLISHED_DATA);
     }
     try {
       var saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         var parsed = JSON.parse(saved);
-        if (parsed && parsed.restaurant && Array.isArray(parsed.categories) && Array.isArray(parsed.meals)) {
-          return syncNewDefaultMeals(parsed);
+        if (isValidMenuData(parsed)) {
+          return prepareMenuData(syncNewDefaultMeals(parsed));
+        }
+      }
+      var cached = localStorage.getItem(CACHE_KEY);
+      if (cached) {
+        var parsedCache = JSON.parse(cached);
+        if (isValidMenuData(parsedCache)) {
+          return prepareMenuData(parsedCache);
         }
       }
     } catch (e) {}
-    return cloneData(window.SAFARI_DEFAULT_DATA);
+    return prepareMenuData(window.SAFARI_DEFAULT_DATA);
+  }
+
+  function loadMenuDataAsync() {
+    if (window.SAFARI_PUBLISHED_DATA && isValidMenuData(window.SAFARI_PUBLISHED_DATA)) {
+      return Promise.resolve(prepareMenuData(window.SAFARI_PUBLISHED_DATA));
+    }
+    if (!/^https?:/i.test(window.location.protocol) || typeof fetch !== "function") {
+      return Promise.resolve(loadFallbackMenuData());
+    }
+
+    var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timeoutId = controller
+      ? setTimeout(function () {
+          controller.abort();
+        }, 4000)
+      : null;
+
+    return fetch("./menu.json", {
+      method: "GET",
+      cache: "no-store",
+      signal: controller ? controller.signal : undefined
+    })
+      .then(function (res) {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      })
+      .then(function (json) {
+        if (!isValidMenuData(json)) throw new Error("Invalid menu.json schema");
+        var prepared = prepareMenuData(json);
+        try {
+          localStorage.setItem(CACHE_KEY, JSON.stringify(prepared));
+        } catch (e) {}
+        return prepared;
+      })
+      .catch(function () {
+        return loadFallbackMenuData();
+      })
+      .finally(function () {
+        if (timeoutId) clearTimeout(timeoutId);
+      });
   }
 
   function getUiText(key, fallback) {
@@ -252,7 +334,7 @@
     var bgColor = r.bgColor || "#FAF5EE";
     document.documentElement.style.setProperty("--bg-cream", bgColor);
     if (shell) {
-      if (r.bgImage) {
+      if (r.bgImage && !/[\s"'();<>\\]/.test(String(r.bgImage))) {
         shell.style.backgroundImage =
           "linear-gradient(rgba(250, 245, 238, 0.84), rgba(250, 245, 238, 0.88)), url('" + r.bgImage + "')";
         shell.style.backgroundSize = "cover";
@@ -876,8 +958,8 @@
     initBottomSheetSwipe();
   }
 
-  function init() {
-    state.data = loadMenuData();
+  function renderInitialApp(menuData) {
+    state.data = menuData;
     state.favorites = loadFavorites();
     renderRestaurantInfo();
     renderSpotlight();
@@ -886,6 +968,12 @@
     updateFavoriteBadge();
     bindEvents();
     checkDeepLinkMeal();
+  }
+
+  function init() {
+    loadMenuDataAsync().then(function (menuData) {
+      renderInitialApp(menuData || loadFallbackMenuData());
+    });
   }
 
   if (document.readyState === "loading") {

@@ -18,7 +18,11 @@
     pendingCatImage: "",
     pendingHeroImage: "",
     pendingLogoImage: "",
-    pendingBgImage: ""
+    pendingBgImage: "",
+    authToken: "",
+    remoteConfigured: false,
+    saveInFlight: false,
+    saveQueued: false
   };
 
   function clone(obj) {
@@ -115,22 +119,219 @@
     return parsed;
   }
 
+  function getApiBase() {
+    var cfg = window.SAFARI_API_CONFIG || {};
+    return String(cfg.apiBaseUrl || "").replace(/\/+$/, "");
+  }
+
+  function getMenuJsonUrl() {
+    var cfg = window.SAFARI_API_CONFIG || {};
+    return cfg.menuJsonUrl || "../menu.json";
+  }
+
+  function isHttpOrigin() {
+    return /^https?:/i.test(window.location.protocol);
+  }
+
+  function normalizeOrders() {
+    if (!state.data) return;
+    if (Array.isArray(state.data.categories)) {
+      state.data.categories.forEach(function (c, idx) {
+        c.order = idx + 1;
+      });
+    }
+    if (Array.isArray(state.data.meals)) {
+      state.data.meals.forEach(function (m, idx) {
+        m.order = idx + 1;
+      });
+    }
+  }
+
+  function sortByOrderField(list) {
+    return (list || [])
+      .map(function (item, idx) {
+        return { item: item, idx: idx };
+      })
+      .sort(function (a, b) {
+        var oa = typeof a.item.order === "number" ? a.item.order : a.idx + 1;
+        var ob = typeof b.item.order === "number" ? b.item.order : b.idx + 1;
+        return oa !== ob ? oa - ob : a.idx - b.idx;
+      })
+      .map(function (entry) {
+        return entry.item;
+      });
+  }
+
+  function applyLoadedMenu(parsed) {
+    var normalized = ensureDefaults(clone(parsed));
+    normalized.categories = sortByOrderField(normalized.categories);
+    normalized.meals = sortByOrderField(normalized.meals);
+    return normalized;
+  }
+
   function loadData() {
     try {
       var raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         var parsed = JSON.parse(raw);
         if (validateMenuSchema(parsed).ok) {
-          return ensureDefaults(parsed);
+          return applyLoadedMenu(parsed);
         }
       }
     } catch (e) {}
-    return clone(window.SAFARI_DEFAULT_DATA);
+    return applyLoadedMenu(window.SAFARI_DEFAULT_DATA);
+  }
+
+  function checkRemoteHealth() {
+    if (!isHttpOrigin() && !getApiBase()) return Promise.resolve(false);
+    var healthUrl = getApiBase() + "/api/health";
+    return fetch(healthUrl, { method: "GET", cache: "no-store" })
+      .then(function (res) {
+        if (!res.ok) return false;
+        return res.json();
+      })
+      .then(function (data) {
+        state.remoteConfigured = Boolean(data && data.ok && data.configured);
+        return state.remoteConfigured;
+      })
+      .catch(function () {
+        state.remoteConfigured = false;
+        return false;
+      });
+  }
+
+  function fetchPublicMenuJson() {
+    if (!isHttpOrigin()) return Promise.resolve(null);
+    return fetch(getMenuJsonUrl(), { method: "GET", cache: "no-store" })
+      .then(function (res) {
+        if (!res.ok) return null;
+        return res.json();
+      })
+      .then(function (json) {
+        if (json && validateMenuSchema(json).ok) {
+          state.data = applyLoadedMenu(json);
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+          } catch (e) {}
+          updateAuthHint();
+          return state.data;
+        }
+        return null;
+      })
+      .catch(function () {
+        return null;
+      });
+  }
+
+  function fetchLiveMenuFromWorker() {
+    if (!state.remoteConfigured || !state.authToken) return Promise.resolve(null);
+    return fetch(getApiBase() + "/api/menu", {
+      method: "GET",
+      cache: "no-store",
+      headers: {
+        Authorization: "Bearer " + state.authToken
+      }
+    })
+      .then(function (res) {
+        if (res.status === 401) {
+          handleExpiredSession();
+          return null;
+        }
+        if (!res.ok) return null;
+        return res.json();
+      })
+      .then(function (payload) {
+        if (payload && payload.ok && payload.menu && validateMenuSchema(payload.menu).ok) {
+          state.data = applyLoadedMenu(payload.menu);
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+          } catch (e) {}
+          refreshAllViews();
+          return state.data;
+        }
+        return null;
+      })
+      .catch(function () {
+        return null;
+      });
+  }
+
+  function handleExpiredSession() {
+    state.authToken = "";
+    sessionStorage.removeItem(SESSION_KEY);
+    document.getElementById("admin-app").classList.add("hidden");
+    document.getElementById("auth-screen").classList.remove("hidden");
+    updateAuthHint();
+    showToast("انتهت جلسة الدخول، يرجى إعادة تسجيل الدخول لحفظ التعديلات.", "error");
+  }
+
+  function queueRemoteSave() {
+    if (!state.remoteConfigured || !state.authToken) return;
+    if (state.saveInFlight) {
+      state.saveQueued = true;
+      return;
+    }
+
+    state.saveInFlight = true;
+    showToast("جاري حفظ التعديلات وإرسالها إلى GitHub...", "info");
+
+    fetch(getApiBase() + "/api/menu", {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + state.authToken
+      },
+      body: JSON.stringify({ menu: state.data })
+    })
+      .then(function (res) {
+        return res
+          .json()
+          .catch(function () {
+            return {};
+          })
+          .then(function (body) {
+            return { status: res.status, ok: res.ok, body: body };
+          });
+      })
+      .then(function (res) {
+        if (res.status === 401) {
+          handleExpiredSession();
+          return;
+        }
+        if (!res.ok || !res.body || !res.body.ok) {
+          var errMsg = (res.body && res.body.error) || "تعذر إرسال التعديلات إلى GitHub.";
+          showToast(errMsg, "error");
+          return;
+        }
+
+        if (res.body.menu && validateMenuSchema(res.body.menu).ok) {
+          state.data = applyLoadedMenu(res.body.menu);
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+          } catch (e) {}
+          refreshAllViews();
+        }
+        showToast("تم حفظ التعديلات في menu.json على GitHub، وسيبدأ النشر التلقائي عبر Cloudflare.", "success");
+      })
+      .catch(function () {
+        showToast("تعذر الاتصال بواجهة Cloudflare Worker لحفظ التعديلات في GitHub.", "error");
+      })
+      .finally(function () {
+        state.saveInFlight = false;
+        if (state.saveQueued) {
+          state.saveQueued = false;
+          queueRemoteSave();
+        }
+      });
   }
 
   function persistData() {
     try {
+      normalizeOrders();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+      if (state.remoteConfigured && state.authToken) {
+        queueRemoteSave();
+      }
       return true;
     } catch (err) {
       showToast("تعذر الحفظ في LocalStorage: المساحة ممتلئة، جرّب ضغط الصور أو حذف صور قديمة.", "error");
@@ -322,7 +523,7 @@
       return;
     }
 
-    filtered.forEach(function (meal) {
+    filtered.forEach(function (meal, filteredIdx) {
       var isVisible = meal.visible !== false;
       var isFeatured = meal.featured === true;
       var row = document.createElement("div");
@@ -362,6 +563,48 @@
 
       var actions = document.createElement("div");
       actions.className = "admin-meal-actions";
+
+      var upBtn = document.createElement("button");
+      upBtn.type = "button";
+      upBtn.className = "btn btn-secondary btn-sm";
+      upBtn.textContent = "↑";
+      upBtn.title = "تحريك للأعلى";
+      upBtn.disabled = filteredIdx === 0;
+      upBtn.addEventListener("click", function () {
+        if (filteredIdx === 0) return;
+        var prevMeal = filtered[filteredIdx - 1];
+        var idxA = state.data.meals.indexOf(meal);
+        var idxB = state.data.meals.indexOf(prevMeal);
+        if (idxA !== -1 && idxB !== -1) {
+          state.data.meals[idxA] = prevMeal;
+          state.data.meals[idxB] = meal;
+          if (persistData()) {
+            renderMealsList();
+            renderBannerManager();
+          }
+        }
+      });
+
+      var downBtn = document.createElement("button");
+      downBtn.type = "button";
+      downBtn.className = "btn btn-secondary btn-sm";
+      downBtn.textContent = "↓";
+      downBtn.title = "تحريك للأسفل";
+      downBtn.disabled = filteredIdx === filtered.length - 1;
+      downBtn.addEventListener("click", function () {
+        if (filteredIdx >= filtered.length - 1) return;
+        var nextMeal = filtered[filteredIdx + 1];
+        var idxA = state.data.meals.indexOf(meal);
+        var idxB = state.data.meals.indexOf(nextMeal);
+        if (idxA !== -1 && idxB !== -1) {
+          state.data.meals[idxA] = nextMeal;
+          state.data.meals[idxB] = meal;
+          if (persistData()) {
+            renderMealsList();
+            renderBannerManager();
+          }
+        }
+      });
 
       var bannerBtn = document.createElement("button");
       bannerBtn.type = "button";
@@ -416,6 +659,8 @@
         }
       });
 
+      actions.appendChild(upBtn);
+      actions.appendChild(downBtn);
       actions.appendChild(bannerBtn);
       actions.appendChild(toggleBtn);
       actions.appendChild(editBtn);
@@ -526,7 +771,7 @@
       transferBox.innerHTML = "";
     }
 
-    state.data.categories.forEach(function (cat) {
+    state.data.categories.forEach(function (cat, catIdx) {
       var mealCount = state.data.meals.filter(function (m) {
         return m.categoryId === cat.id;
       }).length;
@@ -554,6 +799,42 @@
       btns.style.flexWrap = "wrap";
       btns.style.gap = "8px";
 
+      var prevBtn = document.createElement("button");
+      prevBtn.type = "button";
+      prevBtn.className = "btn btn-secondary btn-sm";
+      prevBtn.textContent = "→";
+      prevBtn.title = "تقديم التصنيف";
+      prevBtn.disabled = catIdx === 0;
+      prevBtn.addEventListener("click", function () {
+        if (catIdx === 0) return;
+        var prev = state.data.categories[catIdx - 1];
+        state.data.categories[catIdx - 1] = cat;
+        state.data.categories[catIdx] = prev;
+        if (persistData()) {
+          populateCategorySelects();
+          renderCategoriesGrid();
+          renderMealsList();
+        }
+      });
+
+      var nextBtn = document.createElement("button");
+      nextBtn.type = "button";
+      nextBtn.className = "btn btn-secondary btn-sm";
+      nextBtn.textContent = "←";
+      nextBtn.title = "تأخير التصنيف";
+      nextBtn.disabled = catIdx === state.data.categories.length - 1;
+      nextBtn.addEventListener("click", function () {
+        if (catIdx >= state.data.categories.length - 1) return;
+        var next = state.data.categories[catIdx + 1];
+        state.data.categories[catIdx + 1] = cat;
+        state.data.categories[catIdx] = next;
+        if (persistData()) {
+          populateCategorySelects();
+          renderCategoriesGrid();
+          renderMealsList();
+        }
+      });
+
       var editBtn = document.createElement("button");
       editBtn.type = "button";
       editBtn.className = "btn btn-secondary btn-sm";
@@ -570,6 +851,8 @@
         handleDeleteCategory(cat, mealCount);
       });
 
+      btns.appendChild(prevBtn);
+      btns.appendChild(nextBtn);
       btns.appendChild(editBtn);
       btns.appendChild(delBtn);
       body.appendChild(h4);
@@ -829,21 +1112,77 @@
       e.preventDefault();
       var input = document.getElementById("login-password").value;
       var errBox = document.getElementById("login-error");
-      if (verifyPassword(input)) {
-        sessionStorage.setItem(SESSION_KEY, "1");
-        errBox.classList.add("hidden");
-        document.getElementById("login-password").value = "";
-        showAdminDashboard();
-      } else {
-        errBox.textContent =
-          getStoredCustomPassword() !== null
-            ? "الرمز غير صحيح. تأكد من الرمز المخصص ثم أعد المحاولة."
-            : "الرمز غير صحيح. الرمز الافتراضي هو: " + getDefaultPassword();
-        errBox.classList.remove("hidden");
+      var submitBtn = e.target.querySelector('button[type="submit"]');
+
+      function finishLocalLogin() {
+        if (verifyPassword(input)) {
+          sessionStorage.setItem(SESSION_KEY, "1");
+          errBox.classList.add("hidden");
+          document.getElementById("login-password").value = "";
+          showAdminDashboard();
+        } else {
+          errBox.textContent =
+            getStoredCustomPassword() !== null
+              ? "الرمز غير صحيح. تأكد من الرمز المخصص ثم أعد المحاولة."
+              : "الرمز غير صحيح. الرمز الافتراضي هو: " + getDefaultPassword();
+          errBox.classList.remove("hidden");
+        }
       }
+
+      if (!isHttpOrigin() && !getApiBase()) {
+        finishLocalLogin();
+        return;
+      }
+
+      if (submitBtn) submitBtn.disabled = true;
+      fetch(getApiBase() + "/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password: input })
+      })
+        .then(function (res) {
+          return res
+            .json()
+            .catch(function () {
+              return {};
+            })
+            .then(function (body) {
+              return { status: res.status, ok: res.ok, body: body };
+            });
+        })
+        .then(function (res) {
+          if (res.ok && res.body && res.body.token) {
+            state.remoteConfigured = true;
+            state.authToken = res.body.token;
+            errBox.classList.add("hidden");
+            document.getElementById("login-password").value = "";
+            showAdminDashboard();
+            fetchLiveMenuFromWorker();
+            return;
+          }
+
+          if (res.status === 401) {
+            state.remoteConfigured = true;
+            errBox.textContent = (res.body && res.body.error) || "الرمز غير صحيح.";
+            errBox.classList.remove("hidden");
+            return;
+          }
+
+          // إذا لم تكن واجهة Worker مضبوطة بعد (404 أو 503)، نحافظ على وضع العمل المحلي الحالي دون تعطيل اللوحة
+          state.remoteConfigured = false;
+          finishLocalLogin();
+        })
+        .catch(function () {
+          state.remoteConfigured = false;
+          finishLocalLogin();
+        })
+        .finally(function () {
+          if (submitBtn) submitBtn.disabled = false;
+        });
     });
 
     document.getElementById("btn-logout").addEventListener("click", function () {
+      state.authToken = "";
       sessionStorage.removeItem(SESSION_KEY);
       document.getElementById("admin-app").classList.add("hidden");
       document.getElementById("auth-screen").classList.remove("hidden");
@@ -1139,7 +1478,7 @@
       var next = document.getElementById("pw-new").value;
       var conf = document.getElementById("pw-confirm").value;
 
-      if (!verifyPassword(curr)) {
+      if (!state.remoteConfigured && !verifyPassword(curr)) {
         showToast("الرمز الحالي غير صحيح.", "error");
         return;
       }
@@ -1154,7 +1493,12 @@
       savePassword(next);
       document.getElementById("password-form").reset();
       updateAuthHint();
-      showToast("تم تغيير رمز الدخول بنجاح.", "success");
+      showToast(
+        state.remoteConfigured
+          ? "تم حفظ الرمز محلياً؛ لتحديث رمز الدخول في النشر الحي عدّل ADMIN_PASSWORD في أسرار Cloudflare Worker."
+          : "تم تغيير رمز الدخول بنجاح.",
+        "success"
+      );
     });
 
     document.getElementById("btn-reset-password").addEventListener("click", function () {
@@ -1171,9 +1515,14 @@
     state.data = loadData();
     updateAuthHint();
     bindEvents();
-    if (sessionStorage.getItem(SESSION_KEY) === "1") {
-      showAdminDashboard();
-    }
+
+    Promise.all([checkRemoteHealth(), fetchPublicMenuJson()]).then(function () {
+      // في الوضع المتصل مع Cloudflare Worker نطلب تسجيل الدخول للحصول على توكن الجلسة في الذاكرة؛
+      // أما في الوضع المحلي (بدون Worker) فيستمر سلوك الجلسة المعتاد دون أي تغيير.
+      if (!state.remoteConfigured && sessionStorage.getItem(SESSION_KEY) === "1") {
+        showAdminDashboard();
+      }
+    });
   }
 
   if (document.readyState === "loading") {
