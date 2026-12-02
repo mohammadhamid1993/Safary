@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#FAF5EE" />
+    <title>سفاري | SAFARI</title>
+    <meta name="description" content="منيو مطعم سفاري | SAFARI" />
+    <meta property="og:title" content="سفاري | SAFARI" />
+    <meta property="og:description" content="منيو مطعم سفاري | SAFARI" />
+    <meta property="og:type" content="website" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="app-shell" id="app-shell">
+      <!-- شريط التطبيق العلوي -->
+      <header class="app-topbar">
+        <div class="app-brand">
+          <span class="app-logo" id="header-logo-wrap" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
+              <path d="M16 4C11.5 4 8 7.4 8 11.8C8 14.5 9.4 16.8 11.4 18.2L10.5 26H21.5L20.6 18.2C22.6 16.8 24 14.5 24 11.8C24 7.4 20.5 4 16 4Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M12.5 11.5C12.5 9.6 14.1 8 16 8C17.9 8 19.5 9.6 19.5 11.5C19.5 13.4 16 15.8 16 15.8C16 15.8 12.5 13.4 12.5 11.5Z" fill="currentColor"/>
+              <path d="M8.5 26H23.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="app-title" id="header-brand-name">سفاري | SAFARI</span>
+        </div>
+
+        <a href="tel:07701234567" class="app-call-icon" id="header-call-btn" aria-label="اتصال">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+          </svg>
+        </a>
+      </header>
+
+      <!-- محتوى التطبيق (شاشات التبويب) -->
+      <main class="app-views">
+        <!-- الشاشة 1: المنيو الرئيسي -->
+        <section class="app-view is-active" id="view-menu" role="tabpanel" aria-label="المنيو">
+          <!-- شريط البحث السريع -->
+          <div class="app-search-wrap">
+            <div class="search-field">
+              <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
+              <input
+                type="search"
+                id="meal-search-input"
+                placeholder="ابحث في المنيو..."
+                aria-label="ابحث عن وجبة"
+              />
+              <button type="button" id="meal-search-clear" class="search-clear" aria-label="مسح">×</button>
+            </div>
+          </div>
+
+          <!-- عرض البنر الإعلاني المتحرك -->
+          <div class="spotlight-stage" id="spotlight-stage" aria-label="أطباق مختارة">
+            <div class="spotlight-track" id="spotlight-track"></div>
+            <div class="spotlight-dots" id="spotlight-dots"></div>
+          </div>
+
+          <!-- شريط التصنيفات الأفقي -->
+          <div class="cat-rail-wrap">
+            <div class="cat-rail" id="categories-grid"></div>
+          </div>
+
+          <!-- شبكة الوجبات -->
+          <div class="meals-stage">
+            <div class="meals-topbar">
+              <h2 class="meals-heading" id="menu-section-title">الكل</h2>
+            </div>
+            <div class="meals-grid" id="meals-grid"></div>
+          </div>
+        </section>
+
+        <!-- الشاشة 2: المفضلة -->
+        <section class="app-view" id="view-favorites" role="tabpanel" aria-label="المفضلة">
+          <div class="favorites-stage">
+            <div class="meals-topbar">
+              <h2 class="meals-heading" id="fav-page-title">وجباتي المفضلة</h2>
+            </div>
+            <div class="meals-grid" id="favorites-grid"></div>
+          </div>
+        </section>
+
+        <!-- الشاشة 3: صفحة المطعم -->
+        <section class="app-view" id="view-info" role="tabpanel" aria-label="المطعم">
+          <div class="profile-screen">
+            <div class="profile-cover">
+              <img id="info-hero-img" src="assets/images/hero-safari.jpg" alt="سفاري | SAFARI" />
+            </div>
+
+            <div class="profile-identity-card">
+              <div class="profile-logo-badge" id="profile-logo-wrap" aria-hidden="true">
+                <svg width="36" height="36" viewBox="0 0 32 32" fill="none">
+                  <path d="M16 4C11.5 4 8 7.4 8 11.8C8 14.5 9.4 16.8 11.4 18.2L10.5 26H21.5L20.6 18.2C22.6 16.8 24 14.5 24 11.8C24 7.4 20.5 4 16 4Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                  <path d="M12.5 11.5C12.5 9.6 14.1 8 16 8C17.9 8 19.5 9.6 19.5 11.5C19.5 13.4 16 15.8 16 15.8C16 15.8 12.5 13.4 12.5 11.5Z" fill="currentColor"/>
+                  <path d="M8.5 26H23.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <h2 class="profile-name" id="info-rest-name">سفاري | SAFARI</h2>
+              <p class="profile-tagline" id="info-rest-tagline"></p>
+            </div>
+
+            <!-- أزرار التواصل السريعة -->
+            <div class="profile-quick-actions">
+              <a href="tel:07701234567" class="profile-action-tile is-primary" id="info-phone-row">
+                <span class="tile-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                  </svg>
+                </span>
+                <span class="tile-title" id="info-call-title">اتصال مباشر</span>
+                <span class="tile-sub tabular-nums" id="info-phone"></span>
+              </a>
+
+              <a href="#" target="_blank" rel="noopener noreferrer" class="profile-action-tile" id="info-instagram-btn">
+                <span class="tile-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                    <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                  </svg>
+                </span>
+                <span class="tile-title" id="info-ig-title">إنستغرام</span>
+                <span class="tile-sub" id="info-instagram-handle"></span>
+              </a>
+            </div>
+
+            <!-- بطاقات المعلومات (الموقع يفتح OpenStreetMap مباشرة) -->
+            <div class="profile-info-cards">
+              <a href="#" target="_blank" rel="noopener noreferrer" class="profile-info-item is-clickable" id="info-address-link">
+                <span class="profile-info-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                    <circle cx="12" cy="10" r="3" />
+                  </svg>
+                </span>
+                <div class="profile-info-text">
+                  <span class="profile-info-label" id="info-address-label">الموقع (اضغط للفتح على الخريطة)</span>
+                  <strong class="profile-info-val" id="info-address"></strong>
+                </div>
+                <span class="profile-info-arrow" aria-hidden="true">←</span>
+              </a>
+
+              <div class="profile-info-item">
+                <span class="profile-info-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10" />
+                    <polyline points="12 6 12 12 16 14" />
+                  </svg>
+                </span>
+                <div class="profile-info-text">
+                  <span class="profile-info-label" id="info-hours-label">ساعات العمل</span>
+                  <strong class="profile-info-val" id="info-hours"></strong>
+                </div>
+              </div>
+
+              <div class="profile-info-item">
+                <span class="profile-info-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
+                  </svg>
+                </span>
+                <div class="profile-info-text">
+                  <span class="profile-info-label" id="info-service-label">الضيافة والخدمة</span>
+                  <strong class="profile-info-val" id="info-delivery"></strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- شريط التبويب السفلي للتطبيق -->
+      <nav class="app-bottom-bar" id="app-bottom-bar" aria-label="شريط التطبيق">
+        <button type="button" class="tab-item is-active" data-view="menu">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" />
+            <path d="M7 2v20" />
+            <path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" />
+          </svg>
+          <span id="tab-label-menu">المنيو</span>
+        </button>
+
+        <button type="button" class="tab-item" data-view="favorites">
+          <span class="tab-icon-wrap">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+            </svg>
+            <span class="tab-fav-count tabular-nums" id="tab-fav-count"></span>
+          </span>
+          <span id="tab-label-fav">المفضلة</span>
+        </button>
+
+        <button type="button" class="tab-item" data-view="info">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 9h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9Z" />
+            <path d="m3 9 2.45-4.9A2 2 0 0 1 7.24 3h9.52a2 2 0 0 1 1.8 1.1L21 9" />
+            <path d="M12 3v6" />
+          </svg>
+          <span id="tab-label-info">المطعم</span>
+        </button>
+      </nav>
+
+      <!-- إشعار التطبيق الداخلي (للمشاركة والنسخ) -->
+      <div class="app-toast" id="app-toast" role="status" aria-live="polite"></div>
+    </div>
+
+    <!-- Bottom Sheet تفاصيل الوجبة -->
+    <div
+      class="sheet-backdrop"
+      id="meal-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-title"
+      aria-hidden="true"
+    >
+      <div class="sheet-dialog" id="modal-dialog">
+        <div class="sheet-handle-bar" id="sheet-drag-zone" aria-hidden="true">
+          <span></span>
+        </div>
+        <button type="button" class="sheet-close" id="modal-close-btn" aria-label="إغلاق">×</button>
+        <div class="sheet-media" id="modal-image-wrap"></div>
+        <div class="sheet-content">
+          <div class="sheet-cat" id="modal-category"></div>
+          <h3 class="sheet-title" id="modal-title"></h3>
+          <p class="sheet-desc" id="modal-desc"></p>
+          <div class="sheet-bottom">
+            <div class="sheet-price tabular-nums" id="modal-price"></div>
+            <div class="sheet-actions">
+              <button type="button" class="sheet-share-btn" id="modal-share-btn" aria-label="مشاركة الوجبة">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="18" cy="5" r="3" />
+                  <circle cx="6" cy="12" r="3" />
+                  <circle cx="18" cy="19" r="3" />
+                  <line x1="8.59" x2="15.42" y1="13.51" y2="17.49" />
+                  <line x1="15.41" x2="8.59" y1="6.51" y2="10.49" />
+                </svg>
+                <span id="modal-share-label">مشاركة</span>
+              </button>
+              <button type="button" class="sheet-fav-btn" id="modal-fav-btn">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+                </svg>
+                <span id="modal-fav-label">إضافة للمفضلة</span>
+              </button>
+              <button type="button" class="sheet-done-btn" id="modal-done-btn">تم</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="menu-data.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>لوحة إدارة منيو سفاري | SAFARI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="admin.css" />
+  </head>
+  <body>
+    <!-- شاشة تسجيل الدخول المحلية -->
+    <section class="auth-screen" id="auth-screen">
+      <div class="auth-card">
+        <div class="auth-brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 32 32" fill="none">
+              <path d="M16 4C11.5 4 8 7.4 8 11.8C8 14.5 9.4 16.8 11.4 18.2L10.5 26H21.5L20.6 18.2C22.6 16.8 24 14.5 24 11.8C24 7.4 20.5 4 16 4Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M12.5 11.5C12.5 9.6 14.1 8 16 8C17.9 8 19.5 9.6 19.5 11.5C19.5 13.4 16 15.8 16 15.8C16 15.8 12.5 13.4 12.5 11.5Z" fill="currentColor"/>
+              <path d="M8.5 26H23.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <div>
+            <h1 class="auth-title">لوحة إدارة سفاري</h1>
+          </div>
+        </div>
+        <p class="auth-sub">أدخل كلمة المرور المحلية لإدارة الوجبات، البنر، اللوكو، الخلفية، وكافة نصوص التطبيق.</p>
+
+        <form id="login-form" class="form-grid">
+          <div class="form-group">
+            <label for="login-password" class="form-label">كلمة المرور</label>
+            <input
+              type="password"
+              id="login-password"
+              class="form-control"
+              placeholder="أدخل كلمة المرور"
+              required
+              autocomplete="current-password"
+            />
+          </div>
+          <div id="login-error" class="alert-box warn hidden" role="alert"></div>
+          <button type="submit" class="btn btn-primary" style="width: 100%;">دخول إلى لوحة الإدارة</button>
+        </form>
+
+        <div class="auth-note" id="auth-default-note">
+          الرمز الافتراضي: <strong dir="ltr">SAFARI1993</strong> (اسم المطعم بالإنكليزي + 1993) — يمكنك تغيير الرمز من داخل لوحة الإدارة.
+        </div>
+      </div>
+    </section>
+
+    <!-- واجهة الإدارة الرئيسية -->
+    <div id="admin-app" class="hidden">
+      <header class="admin-topbar">
+        <div class="admin-topbar-inner">
+          <div class="topbar-brand">
+            <span class="brand-mark" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 32 32" fill="none">
+                <path d="M16 4C11.5 4 8 7.4 8 11.8C8 14.5 9.4 16.8 11.4 18.2L10.5 26H21.5L20.6 18.2C22.6 16.8 24 14.5 24 11.8C24 7.4 20.5 4 16 4Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M12.5 11.5C12.5 9.6 14.1 8 16 8C17.9 8 19.5 9.6 19.5 11.5C19.5 13.4 16 15.8 16 15.8C16 15.8 12.5 13.4 12.5 11.5Z" fill="currentColor"/>
+                <path d="M8.5 26H23.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <span>إدارة منيو سفاري | SAFARI</span>
+          </div>
+
+          <div class="topbar-actions">
+            <a href="../index.html" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">معاينة التطبيق</a>
+            <button type="button" id="btn-logout" class="btn btn-secondary btn-sm">تسجيل خروج</button>
+          </div>
+        </div>
+      </header>
+
+      <main class="admin-container">
+        <!-- لوحة الإحصائيات -->
+        <section class="stats-grid" aria-label="إحصائيات المنيو">
+          <div class="stat-card">
+            <div class="stat-label">إجمالي الوجبات</div>
+            <div class="stat-value tabular-nums" id="stat-total-meals">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">عدد التصنيفات</div>
+            <div class="stat-value is-orange tabular-nums" id="stat-total-categories">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">الوجبات الظاهرة</div>
+            <div class="stat-value is-green tabular-nums" id="stat-visible-meals">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">الوجبات المخفية</div>
+            <div class="stat-value is-muted tabular-nums" id="stat-hidden-meals">0</div>
+          </div>
+        </section>
+
+        <!-- شريط التبويبات -->
+        <nav class="admin-tabs" aria-label="أقسام الإدارة">
+          <button type="button" class="tab-btn is-active" data-tab="meals">إدارة الوجبات</button>
+          <button type="button" class="tab-btn" data-tab="banner">البنر الإعلاني</button>
+          <button type="button" class="tab-btn" data-tab="categories">إدارة التصنيفات</button>
+          <button type="button" class="tab-btn" data-tab="restaurant">الهوية والنصوص والخلفية</button>
+          <button type="button" class="tab-btn" data-tab="backup">النسخ الاحتياطي</button>
+          <button type="button" class="tab-btn" data-tab="security">تغيير الرمز</button>
+        </nav>
+
+        <!-- تبويب إدارة الوجبات -->
+        <section id="tab-meals" class="tab-panel">
+          <div class="panel-card">
+            <div class="panel-header">
+              <h2 class="panel-title">الوجبات</h2>
+              <button type="button" id="btn-add-meal" class="btn btn-primary">+ إضافة وجبة جديدة</button>
+            </div>
+
+            <div class="toolbar-row">
+              <input
+                type="search"
+                id="admin-meal-search"
+                class="form-control"
+                placeholder="بحث عن وجبة..."
+                aria-label="بحث عن وجبة"
+              />
+              <select id="admin-meal-cat-filter" class="form-control" aria-label="تصفية حسب التصنيف">
+                <option value="all">جميع التصنيفات</option>
+              </select>
+            </div>
+
+            <div id="admin-meals-list" class="admin-meals-list"></div>
+          </div>
+        </section>
+
+        <!-- تبويب إدارة البنر الإعلاني -->
+        <section id="tab-banner" class="tab-panel hidden">
+          <div class="panel-card">
+            <div class="panel-header">
+              <h2 class="panel-title">وجبات البنر الإعلاني الدوّار (<span id="banner-count-label" class="tabular-nums">0</span>)</h2>
+            </div>
+            <div class="alert-box info">
+              اختر الوجبات التي تريد إبرازها في البنر المتحرك أعلى شاشة التطبيق. إذا لم تختر أي وجبة، سيعرض التطبيق وجبة واحدة تلقائياً من كل تصنيف.
+            </div>
+            <div id="banner-selected-list" class="admin-meals-list" style="margin-bottom: 24px;"></div>
+
+            <div class="panel-header" style="padding-top: 16px; border-top: 1px solid var(--border-hairline);">
+              <h3 class="panel-title" style="font-size: 1.05rem;">إضافة أو إزالة وجبات من البنر</h3>
+              <input
+                type="search"
+                id="banner-meal-search"
+                class="form-control"
+                style="max-width: 280px;"
+                placeholder="ابحث لاختيار وجبة للبنر..."
+                aria-label="بحث في وجبات البنر"
+              />
+            </div>
+            <div id="banner-picker-list" class="admin-meals-list"></div>
+          </div>
+        </section>
+
+        <!-- تبويب إدارة التصنيفات -->
+        <section id="tab-categories" class="tab-panel hidden">
+          <div class="panel-card">
+            <div class="panel-header">
+              <h2 class="panel-title">التصنيفات</h2>
+              <button type="button" id="btn-add-category" class="btn btn-primary">+ إضافة تصنيف جديد</button>
+            </div>
+            <div id="category-transfer-box" class="alert-box warn hidden"></div>
+            <div id="admin-categories-grid" class="admin-categories-grid"></div>
+          </div>
+        </section>
+
+        <!-- تبويب الهوية، اللوكو، الخلفية، الخريطة، وكل النصوص -->
+        <section id="tab-restaurant" class="tab-panel hidden">
+          <div class="panel-card">
+            <div class="panel-header">
+              <h2 class="panel-title">معلومات المطعم، اللوكو، الخلفية، والنصوص</h2>
+            </div>
+
+            <form id="restaurant-form" class="form-grid cols-2">
+              <!-- معلومات المطعم الأساسية -->
+              <div class="form-group">
+                <label class="form-label" for="rest-name-ar">اسم المطعم (بالعربي)</label>
+                <input type="text" id="rest-name-ar" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="rest-name-en">اسم المطعم (بالإنكليزي)</label>
+                <input type="text" id="rest-name-en" class="form-control" required />
+              </div>
+              <div class="form-group full-span">
+                <label class="form-label" for="rest-tagline">الشعار النصي</label>
+                <input type="text" id="rest-tagline" class="form-control" required />
+              </div>
+              <div class="form-group full-span">
+                <label class="form-label" for="rest-about">نبذة عن المطعم</label>
+                <textarea id="rest-about" class="form-control" required></textarea>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="rest-phone">رقم الهاتف (للاتصال المباشر)</label>
+                <input type="text" id="rest-phone" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="rest-instagram">حساب أو رابط إنستغرام</label>
+                <input type="text" id="rest-instagram" class="form-control" placeholder="safari.food.iq" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="rest-address">العنوان النصي</label>
+                <input type="text" id="rest-address" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="rest-map-url">رابط الموقع على خرائط OpenStreetMap</label>
+                <div style="display: flex; gap: 8px;">
+                  <input type="url" id="rest-map-url" class="form-control" placeholder="https://www.openstreetmap.org/?mlat=..." />
+                  <button type="button" id="btn-gen-osm" class="btn btn-secondary btn-sm">توليد من العنوان</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="rest-hours">ساعات العمل</label>
+                <input type="text" id="rest-hours" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="rest-delivery">معلومات الضيافة والخدمة</label>
+                <input type="text" id="rest-delivery" class="form-control" required />
+              </div>
+
+              <!-- اللوكو وصورة الغلاف والخلفية -->
+              <div class="form-group full-span" style="margin-top: 10px; padding-top: 16px; border-top: 1px solid var(--border-hairline);">
+                <label class="form-label" for="rest-logo-file">شعار المطعم (اللوكو)</label>
+                <div class="image-upload-box">
+                  <img id="rest-logo-preview" src="" alt="معاينة اللوكو" class="image-preview-thumb" style="width: 72px; height: 72px; object-fit: contain;" />
+                  <div>
+                    <input type="file" id="rest-logo-file" accept="image/*" />
+                    <div style="margin-top: 8px; display: flex; gap: 8px; flex-wrap: wrap;">
+                      <button type="button" id="btn-reset-logo" class="btn btn-secondary btn-sm">استعادة اللوكو المرسوم الافتراضي</button>
+                    </div>
+                    <div class="form-hint" id="rest-logo-hint">ارفع صورة شعار مخصصة أو اتركه على الشعار الافتراضي المخصص.</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group full-span">
+                <label class="form-label" for="rest-hero-file">صورة غلاف صفحة المطعم</label>
+                <div class="image-upload-box">
+                  <img id="rest-hero-preview" src="" alt="معاينة صورة الغلاف" class="image-preview-thumb" />
+                  <div>
+                    <input type="file" id="rest-hero-file" accept="image/*" />
+                    <div class="form-hint" id="rest-hero-size-hint">يتم ضغط الصورة تلقائياً بجودة عالية لحفظ المساحة.</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="rest-bg-color">لون خلفية التطبيق</label>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                  <input type="color" id="rest-bg-color" value="#FAF5EE" style="width: 56px; height: 42px; border: 1px solid var(--border-strong); border-radius: 8px; cursor: pointer; background: #fff;" />
+                  <button type="button" id="btn-reset-bgcolor" class="btn btn-secondary btn-sm">اللون الافتراضي</button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="rest-bg-file">صورة خلفية للتطبيق (اختياري)</label>
+                <div class="image-upload-box">
+                  <img id="rest-bg-preview" src="" alt="معاينة الخلفية" class="image-preview-thumb" style="width: 76px; height: 58px;" />
+                  <div>
+                    <input type="file" id="rest-bg-file" accept="image/*" />
+                    <div style="margin-top: 6px;">
+                      <button type="button" id="btn-clear-bg" class="btn btn-secondary btn-sm">إزالة صورة الخلفية</button>
+                    </div>
+                    <div class="form-hint" id="rest-bg-hint">تظهر كخلفية ناعمة أسفل بطاقات المنيو.</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- تعديل جميع نصوص وواجهات التطبيق -->
+              <div class="form-group full-span" style="margin-top: 10px; padding-top: 16px; border-top: 1px solid var(--border-hairline);">
+                <h3 class="panel-title" style="font-size: 1.05rem;">تعديل جميع نصوص وتسميات التطبيق</h3>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="ui-search-placeholder">نص حقل البحث</label>
+                <input type="text" id="ui-search-placeholder" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="ui-all-label">تسمية تصنيف الكل</label>
+                <input type="text" id="ui-all-label" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="ui-tab-menu">تسمية تبويب المنيو</label>
+                <input type="text" id="ui-tab-menu" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="ui-tab-fav">تسمية تبويب المفضلة</label>
+                <input type="text" id="ui-tab-fav" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="ui-tab-info">تسمية تبويب المطعم</label>
+                <input type="text" id="ui-tab-info" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="ui-currency-label">العملة</label>
+                <input type="text" id="ui-currency-label" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="ui-fav-title">عنوان صفحة المفضلة</label>
+                <input type="text" id="ui-fav-title" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="ui-fav-empty">رسالة فراغ المفضلة</label>
+                <input type="text" id="ui-fav-empty" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="ui-call-title">عنوان زر الاتصال</label>
+                <input type="text" id="ui-call-title" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="ui-ig-title">عنوان زر إنستغرام</label>
+                <input type="text" id="ui-ig-title" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="ui-address-label">عنوان بطاقة الموقع</label>
+                <input type="text" id="ui-address-label" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="ui-hours-label">عنوان بطاقة ساعات العمل</label>
+                <input type="text" id="ui-hours-label" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="ui-service-label">عنوان بطاقة الخدمة</label>
+                <input type="text" id="ui-service-label" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="ui-share-label">نص زر المشاركة</label>
+                <input type="text" id="ui-share-label" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="ui-fav-add">نص زر الإضافة للمفضلة</label>
+                <input type="text" id="ui-fav-add" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="ui-fav-saved">نص زر الوجبة المفضلة</label>
+                <input type="text" id="ui-fav-saved" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="ui-done-label">نص زر الإغلاق</label>
+                <input type="text" id="ui-done-label" class="form-control" required />
+              </div>
+
+              <div class="form-group full-span" style="margin-top: 8px;">
+                <button type="submit" class="btn btn-primary" style="max-width: 280px;">حفظ جميع التعديلات</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- تبويب النسخ الاحتياطي -->
+        <section id="tab-backup" class="tab-panel hidden">
+          <div class="panel-card">
+            <div class="panel-header">
+              <h2 class="panel-title">النسخ الاحتياطي والاستيراد (JSON)</h2>
+            </div>
+            <p style="color: var(--text-muted); margin-top: 0;">
+              احتفظ بنسخة احتياطية من جميع الوجبات والتصنيفات ومعلومات المطعم على جهازك، أو استعد نسخة سابقة بأمان.
+            </p>
+            <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center;">
+              <button type="button" id="btn-download-json" class="btn btn-primary">تنزيل نسخة احتياطية JSON</button>
+              <label class="btn btn-secondary" style="cursor: pointer;">
+                استيراد نسخة JSON
+                <input type="file" id="input-import-json" accept=".json,application/json" class="hidden" />
+              </label>
+              <button type="button" id="btn-reset-default" class="btn btn-danger">استعادة البيانات الافتراضية</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- تبويب تغيير الرمز -->
+        <section id="tab-security" class="tab-panel hidden">
+          <div class="panel-card" style="max-width: 540px;">
+            <div class="panel-header">
+              <h2 class="panel-title">تغيير رمز الدخول للوحة الإدارة</h2>
+            </div>
+            <div class="alert-box info">
+              الرمز الافتراضي عند التشغيل لأول مرة هو <strong dir="ltr">SAFARI1993</strong>، ويمكنك تغييره هنا إلى أي رمز أو كلمة مرور تفضلها.
+            </div>
+            <form id="password-form" class="form-grid">
+              <div class="form-group">
+                <label class="form-label" for="pw-current">الرمز الحالي</label>
+                <input type="password" id="pw-current" class="form-control" required autocomplete="current-password" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="pw-new">الرمز الجديد (4 أحرف أو أرقام على الأقل)</label>
+                <input type="password" id="pw-new" class="form-control" minlength="4" required autocomplete="new-password" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="pw-confirm">تأكيد الرمز الجديد</label>
+                <input type="password" id="pw-confirm" class="form-control" minlength="4" required autocomplete="new-password" />
+              </div>
+              <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+                <button type="submit" class="btn btn-primary">حفظ الرمز الجديد</button>
+                <button type="button" id="btn-reset-password" class="btn btn-secondary">استعادة الرمز الافتراضي</button>
+              </div>
+            </form>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- نافذة إضافة / تعديل وجبة -->
+    <div class="modal-backdrop" id="meal-editor-modal" role="dialog" aria-modal="true" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <h3 id="meal-editor-title">إضافة وجبة جديدة</h3>
+          <button type="button" class="modal-close-btn" id="close-meal-editor" aria-label="إغلاق">×</button>
+        </div>
+        <form id="meal-editor-form" class="form-grid cols-2">
+          <input type="hidden" id="edit-meal-id" />
+          <div class="form-group full-span">
+            <label class="form-label" for="edit-meal-name">اسم الوجبة</label>
+            <input type="text" id="edit-meal-name" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="edit-meal-category">التصنيف</label>
+            <select id="edit-meal-category" class="form-control" required></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="edit-meal-price">السعر (دينار عراقي)</label>
+            <input type="number" id="edit-meal-price" class="form-control tabular-nums" min="0" step="250" required />
+          </div>
+          <div class="form-group full-span">
+            <label class="form-label" for="edit-meal-desc">الوصف</label>
+            <textarea id="edit-meal-desc" class="form-control" required></textarea>
+          </div>
+          <div class="form-group full-span">
+            <label class="form-label" for="edit-meal-file">صورة الوجبة (رفع من الحاسبة)</label>
+            <div class="image-upload-box">
+              <img id="edit-meal-preview" src="" alt="معاينة الوجبة" class="image-preview-thumb" />
+              <div>
+                <input type="file" id="edit-meal-file" accept="image/*" />
+                <div class="form-hint" id="edit-meal-img-hint">يتم فحص الحجم وضغط الصورة إلى WebP/JPEG تلقائياً.</div>
+              </div>
+            </div>
+          </div>
+          <div class="form-group full-span" style="display: flex; flex-wrap: wrap; gap: 18px;">
+            <label style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 700;">
+              <input type="checkbox" id="edit-meal-visible" checked />
+              <span>إظهار الوجبة للزبائن</span>
+            </label>
+            <label style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 700;">
+              <input type="checkbox" id="edit-meal-featured" />
+              <span>عرض في البنر الإعلاني المتحرك</span>
+            </label>
+          </div>
+          <div class="form-group full-span" style="display: flex; flex-direction: row; gap: 10px; justify-content: flex-end;">
+            <button type="button" class="btn btn-secondary" id="cancel-meal-editor">إلغاء</button>
+            <button type="submit" class="btn btn-primary">حفظ الوجبة</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- نافذة إضافة / تعديل تصنيف -->
+    <div class="modal-backdrop" id="cat-editor-modal" role="dialog" aria-modal="true" aria-hidden="true">
+      <div class="modal-dialog" style="max-width: 500px;">
+        <div class="modal-header">
+          <h3 id="cat-editor-title">إضافة تصنيف جديد</h3>
+          <button type="button" class="modal-close-btn" id="close-cat-editor" aria-label="إغلاق">×</button>
+        </div>
+        <form id="cat-editor-form" class="form-grid">
+          <input type="hidden" id="edit-cat-id" />
+          <div class="form-group">
+            <label class="form-label" for="edit-cat-name">اسم التصنيف</label>
+            <input type="text" id="edit-cat-name" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="edit-cat-file">صورة التصنيف</label>
+            <div class="image-upload-box">
+              <img id="edit-cat-preview" src="" alt="معاينة التصنيف" class="image-preview-thumb" />
+              <div>
+                <input type="file" id="edit-cat-file" accept="image/*" />
+                <div class="form-hint" id="edit-cat-img-hint">يتم ضغط الصورة تلقائياً قبل الحفظ.</div>
+              </div>
+            </div>
+          </div>
+          <div style="display: flex; gap: 10px; justify-content: flex-end;">
+            <button type="button" class="btn btn-secondary" id="cancel-cat-editor">إلغاء</button>
+            <button type="submit" class="btn btn-primary">حفظ التصنيف</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+    <script src="../menu-data.js"></script>
+    <script src="admin.js"></script>
+  </body>
+</html>

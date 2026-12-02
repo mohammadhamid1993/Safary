@@ -1,0 +1,6 @@
+{
+  "name": "سفاري | SAFARI - المنيو الإلكتروني",
+  "description": "المنيو الإلكتروني الرسمي لمطعم سفاري | SAFARI - برغر، بيتزا، لفات وسندويشات، مقبلات، مشروبات، وحلويات فاخرة.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
