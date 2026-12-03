@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>لوحة التحكم — سفاري | SAFARI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="admin.css" />
+  </head>
+  <body>
+    <!-- شاشة تسجيل الدخول -->
+    <div class="auth-screen" id="admin-auth-screen">
+      <div class="auth-card">
+        <div class="auth-badge">SAFARI</div>
+        <h1>لوحة تحكم سفاري</h1>
+        <p>أدخل رمز الإدارة لتعديل سعر التوصيل، رقم الواتساب، والوجبات.</p>
+        <form id="admin-login-form" novalidate>
+          <label for="admin-pass-input">رمز الدخول</label>
+          <input
+            type="password"
+            id="admin-pass-input"
+            placeholder="أدخل الرمز"
+            autocomplete="current-password"
+            required
+          />
+          <div class="auth-error" id="admin-auth-error"></div>
+          <button type="submit" class="btn-primary full-width">دخول للوحة التحكم</button>
+        </form>
+        <a href="../index.html" class="auth-back-link">العودة إلى المنيو</a>
+      </div>
+    </div>
+
+    <!-- واجهة لوحة التحكم -->
+    <div class="admin-app" id="admin-app" hidden>
+      <header class="admin-header">
+        <div class="admin-brand">
+          <span class="admin-brand-dot"></span>
+          <div>
+            <strong>لوحة تحكم سفاري | SAFARI</strong>
+            <small>إدارة التوصيل، الواتساب، والمنيو</small>
+          </div>
+        </div>
+        <div class="admin-header-actions">
+          <a href="../index.html" class="btn-ghost">عرض المنيو</a>
+          <button type="button" class="btn-secondary" id="admin-download-json-btn">تنزيل menu.json</button>
+          <button type="button" class="btn-primary" id="admin-save-btn">حفظ التعديلات</button>
+          <button type="button" class="btn-danger-ghost" id="admin-logout-btn">خروج</button>
+        </div>
+      </header>
+
+      <nav class="admin-tabs" aria-label="أقسام لوحة التحكم">
+        <button type="button" class="admin-tab is-active" data-tab="delivery">التوصيل والواتساب والمطعم</button>
+        <button type="button" class="admin-tab" data-tab="meals">الوجبات والأسعار</button>
+        <button type="button" class="admin-tab" data-tab="categories">التصنيفات</button>
+        <button type="button" class="admin-tab" data-tab="security">الرمز والنسخ الاحتياطي</button>
+      </nav>
+
+      <main class="admin-main">
+        <!-- تبويب 1: التوصيل والواتساب ومعلومات المطعم -->
+        <section class="admin-panel is-active" id="panel-delivery">
+          <div class="panel-card highlight-card">
+            <h2>إعدادات الطلبات عبر واتساب</h2>
+            <p class="panel-desc">تحديد سعر التوصيل الافتراضي ورقم الواتساب الذي يستقبل طلبات الزبائن.</p>
+            <div class="form-grid two-col">
+              <div class="field">
+                <label for="cfg-delivery-fee">سعر التوصيل (د.ع)</label>
+                <input type="number" id="cfg-delivery-fee" min="0" step="250" placeholder="2000" />
+                <small class="field-hint">يُضاف تلقائياً عند اختيار الزبون خدمة التوصيل (داخل الصالة مجاني).</small>
+              </div>
+              <div class="field">
+                <label for="cfg-whatsapp">رقم واتساب استقبال الطلبات</label>
+                <input type="tel" id="cfg-whatsapp" dir="ltr" placeholder="07726151606" />
+                <small class="field-hint" id="cfg-whatsapp-preview"></small>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <h2>بيانات المطعم الأساسية</h2>
+            <div class="form-grid two-col">
+              <div class="field">
+                <label for="cfg-name-ar">اسم المطعم (عربي)</label>
+                <input type="text" id="cfg-name-ar" />
+              </div>
+              <div class="field">
+                <label for="cfg-name-en">اسم المطعم (إنكليزي)</label>
+                <input type="text" id="cfg-name-en" dir="ltr" />
+              </div>
+              <div class="field">
+                <label for="cfg-phone">رقم الهاتف للاتصال</label>
+                <input type="tel" id="cfg-phone" dir="ltr" />
+              </div>
+              <div class="field">
+                <label for="cfg-instagram">حساب إنستغرام</label>
+                <input type="text" id="cfg-instagram" dir="ltr" />
+              </div>
+              <div class="field full-span">
+                <label for="cfg-tagline">العبارة التعريفية</label>
+                <input type="text" id="cfg-tagline" />
+              </div>
+              <div class="field full-span">
+                <label for="cfg-address">العنوان</label>
+                <input type="text" id="cfg-address" />
+              </div>
+              <div class="field">
+                <label for="cfg-hours">ساعات العمل</label>
+                <input type="text" id="cfg-hours" />
+              </div>
+              <div class="field">
+                <label for="cfg-delivery-info">نص الضيافة والخدمة</label>
+                <input type="text" id="cfg-delivery-info" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- تبويب 2: الوجبات -->
+        <section class="admin-panel" id="panel-meals">
+          <div class="panel-card">
+            <div class="panel-toolbar">
+              <div>
+                <h2>قائمة الوجبات</h2>
+                <p class="panel-desc">تعديل الأسعار، التوفر، والوجبات الظاهرة في البنر الإعلاني.</p>
+              </div>
+              <button type="button" class="btn-primary" id="admin-add-meal-btn">+ إضافة وجبة جديدة</button>
+            </div>
+
+            <div class="meals-filter-bar">
+              <input type="search" id="admin-meal-search" placeholder="ابحث باسم الوجبة..." />
+              <select id="admin-meal-cat-filter"></select>
+            </div>
+
+            <div class="admin-meals-list" id="admin-meals-list"></div>
+          </div>
+        </section>
+
+        <!-- تبويب 3: التصنيفات -->
+        <section class="admin-panel" id="panel-categories">
+          <div class="panel-card">
+            <div class="panel-toolbar">
+              <div>
+                <h2>التصنيفات</h2>
+                <p class="panel-desc">تعديل أسماء التصنيفات أو إضافة تصنيف جديد.</p>
+              </div>
+              <button type="button" class="btn-primary" id="admin-add-cat-btn">+ إضافة تصنيف</button>
+            </div>
+            <div class="admin-cats-list" id="admin-cats-list"></div>
+          </div>
+        </section>
+
+        <!-- تبويب 4: الرمز والنسخ الاحتياطي -->
+        <section class="admin-panel" id="panel-security">
+          <div class="panel-card">
+            <h2>تغيير رمز لوحة التحكم</h2>
+            <form id="admin-change-pass-form" class="form-grid two-col" novalidate>
+              <div class="field">
+                <label for="sec-current-pass">الرمز الحالي</label>
+                <input type="password" id="sec-current-pass" required />
+              </div>
+              <div class="field">
+                <label for="sec-new-pass">الرمز الجديد</label>
+                <input type="password" id="sec-new-pass" required />
+              </div>
+              <div class="full-span">
+                <button type="submit" class="btn-primary">تحديث الرمز</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="panel-card">
+            <h2>تصدير واستعادة البيانات</h2>
+            <p class="panel-desc">
+              يتم حفظ التعديلات مباشرة في متصفح هذا الجهاز. إذا أردت اعتماد التعديلات في ملف المشروع الأساسي، قم بتنزيل ملف <code>menu.json</code> واستبداله.
+            </p>
+            <div class="backup-actions">
+              <button type="button" class="btn-secondary" id="admin-download-json-btn-2">تنزيل menu.json</button>
+              <button type="button" class="btn-danger-ghost" id="admin-reset-default-btn">استعادة بيانات menu.json الأصلية</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="admin-toast" id="admin-toast" role="status" aria-live="polite"></div>
+
+    <script src="../menu-data.js"></script>
+    <script src="admin.js"></script>
+  </body>
+</html>

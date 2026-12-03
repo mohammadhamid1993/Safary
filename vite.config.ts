@@ -24,7 +24,7 @@ export default defineConfig(() => {
             'menu.json',
             'README.md',
           ];
-          const dirsToCopy = ['assets'];
+          const dirsToCopy = ['assets', 'admin'];
 
           for (const file of filesToCopy) {
             const src = path.resolve(__dirname, file);
